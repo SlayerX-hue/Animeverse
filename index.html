@@ -11,6 +11,102 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
+  
+/* JANELA DE DETALHES */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(12px);
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.active {
+  display: flex;
+  animation: modalFade .3s ease;
+}
+
+@keyframes modalFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-content {
+  background: #141425;
+  border: 1px solid #a855f755;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 0 60px #9333ea30;
+}
+
+.modal-image {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-body {
+  padding: 30px;
+}
+
+.modal-body h2 {
+  font-family: Orbitron;
+  font-size: 28px;
+  margin: 12px 0 20px;
+}
+
+.modal-body p {
+  color: #c5c5d5;
+  font-size: 14px;
+  line-height: 1.9;
+  margin-bottom: 18px;
+}
+
+.modal-body h3 {
+  color: #38d9ff;
+  font-size: 15px;
+  margin: 22px 0 10px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: #9333ea;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modal-close:hover {
+  background: #38d9ff;
+  color: #090914;
+}
+
+.card {
+  cursor: pointer;
+}
+
+@media(max-width:600px) {
+  .modal-image { height: 200px; }
+  .modal-body { padding: 20px; }
+  .modal-body h2 { font-size: 22px; }
+}
+
 :root {
   --bg: #090914;
   --card: #141425;
@@ -72,7 +168,8 @@ nav a {
 
 nav a:hover { color: var(--cyan); }
 
-.hero {
+.hero 
+  {
   min-height: 780px;
   padding: 170px 8% 100px;
   display: flex;
@@ -482,6 +579,129 @@ footer strong { color: var(--purple); }
   <p>Personagens e marcas pertencem aos seus respectivos proprietários.</p>
 </footer>
 
+<div class="modal" id="detailsModal">
+  <div class="modal-content">
+    <button class="modal-close" id="closeModal">×</button>
+
+    <img class="modal-image" id="modalImage" src="" alt="">
+
+    <div class="modal-body">
+      <span class="category" id="modalCategory"></span>
+      <h2 id="modalTitle"></h2>
+
+      <h3>História</h3>
+      <p id="modalStory"></p>
+
+      <h3>Sobre o universo</h3>
+      <p id="modalWorld"></p>
+
+      <h3>O que torna especial?</h3>
+      <p id="modalHighlight"></p>
+    </div>
+  </div>
+</div>
+<script>
+const details = {
+  "One Piece": {
+    story: "Monkey D. Luffy é um jovem pirata que parte em uma grande jornada pelos oceanos para encontrar o lendário tesouro One Piece e realizar seu sonho de se tornar o Rei dos Piratas. Ao longo da aventura, ele reúne companheiros e enfrenta inimigos poderosos.",
+    world: "A história acontece em um mundo formado por ilhas, mares perigosos, organizações militares, piratas e mistérios antigos. Cada região apresenta culturas e desafios diferentes.",
+    highlight: "A amizade entre os personagens, as aventuras emocionantes, os mistérios e a construção de um universo gigantesco."
+  },
+
+  "Naruto": {
+    story: "Naruto Uzumaki é um jovem ninja que deseja conquistar o reconhecimento de sua vila e se tornar Hokage. Durante sua trajetória, enfrenta desafios, conhece grandes amigos e descobre segredos sobre seu passado.",
+    world: "O universo apresenta vilas ninja, clãs, técnicas especiais, organizações secretas e conflitos entre diferentes nações.",
+    highlight: "A evolução dos personagens, as batalhas estratégicas e os temas de amizade, superação e determinação."
+  },
+
+  "Demon Slayer": {
+    story: "Tanjiro Kamado tem sua vida transformada após uma tragédia envolvendo sua família. Sua irmã Nezuko acaba se tornando um demônio, e ele inicia uma jornada para encontrar uma maneira de ajudá-la.",
+    world: "A história acontece no Japão da era Taisho, onde organizações de caçadores enfrentam criaturas sobrenaturais que ameaçam a humanidade.",
+    highlight: "A animação impressionante, os estilos de combate e a história emocionante dos personagens."
+  },
+
+  "Jujutsu Kaisen": {
+    story: "Yuji Itadori entra em contato com o mundo das maldições após um acontecimento extraordinário. Ele passa a estudar na Escola Técnica de Jujutsu e conhece feiticeiros que combatem ameaças sobrenaturais.",
+    world: "O universo apresenta maldições, energia amaldiçoada, técnicas especiais, domínios e feiticeiros com habilidades extraordinárias.",
+    highlight: "As lutas criativas, os personagens marcantes e os sistemas de poderes complexos."
+  },
+
+  "Dragon Ball Super": {
+    story: "Após os acontecimentos de Dragon Ball Z, Goku continua treinando e encontra novos adversários. Suas aventuras passam a envolver deuses, universos paralelos e torneios extraordinários.",
+    world: "O universo de Dragon Ball apresenta diferentes planetas, raças, divindades, transformações e guerreiros com poderes extraordinários.",
+    highlight: "As transformações, os confrontos épicos e a expansão do universo criado por Akira Toriyama."
+  },
+
+  "Minecraft": {
+    story: "Minecraft oferece um mundo aberto no qual cada jogador pode criar sua própria aventura. É possível explorar regiões, construir estruturas, coletar recursos e enfrentar desafios.",
+    world: "O jogo apresenta biomas, cavernas, vilas, criaturas, dimensões alternativas e inúmeras possibilidades de construção.",
+    highlight: "A liberdade criativa, a exploração e as infinitas possibilidades de jogar sozinho ou com amigos."
+  },
+
+  "Valorant": {
+    story: "Valorant apresenta confrontos entre agentes de diferentes partes do mundo. Cada personagem possui habilidades próprias e participa de disputas estratégicas entre equipes.",
+    world: "O universo mistura tecnologia avançada, habilidades especiais e conflitos envolvendo uma energia misteriosa chamada Radianita.",
+    highlight: "A precisão, a estratégia, o trabalho em equipe e a variedade de agentes."
+  },
+
+  "Roblox": {
+    story: "Roblox é uma plataforma onde jogadores podem explorar experiências criadas por outras pessoas e também desenvolver seus próprios jogos.",
+    world: "Existem experiências de aventura, RPG, simulação, batalhas, esportes, terror e muitos outros gêneros.",
+    highlight: "A criatividade da comunidade, a variedade de experiências e as ferramentas de criação."
+  },
+
+  "Genshin Impact": {
+    story: "O Viajante chega ao mundo de Teyvat em busca de seu familiar desaparecido. Durante sua jornada, conhece diferentes personagens e descobre os segredos das nações desse universo.",
+    world: "Teyvat é dividido em regiões com culturas, elementos, divindades e histórias próprias. A exploração revela ruínas, cidades e mistérios antigos.",
+    highlight: "O mundo aberto, a trilha sonora, os personagens e o sistema de combate elemental."
+  }
+};
+
+const modal = document.getElementById("detailsModal");
+const closeModal = document.getElementById("closeModal");
+
+document.querySelectorAll(".card").forEach(card => {
+  card.addEventListener("click", () => {
+    const title = card.querySelector("h3").textContent.trim();
+    const category = card.querySelector(".category").textContent;
+    const image = card.querySelector("img").src;
+    const info = details[title];
+
+    if (!info) return;
+
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalCategory").textContent = category;
+    document.getElementById("modalImage").src = image;
+    document.getElementById("modalImage").alt = title;
+    document.getElementById("modalStory").textContent = info.story;
+    document.getElementById("modalWorld").textContent = info.world;
+    document.getElementById("modalHighlight").textContent = info.highlight;
+
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+  });
+});
+
+function closeDetails() {
+  modal.classList.remove("active");
+  document.body.style.overflow = "";
+}
+
+closeModal.addEventListener("click", closeDetails);
+
+modal.addEventListener("click", event => {
+  if (event.target === modal) {
+    closeDetails();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeDetails();
+  }
+});
+</script>
+  
 <div class="modal" id="detailsModal">
   <div class="modal-content">
     <button class="modal-close" id="closeModal">×</button>
